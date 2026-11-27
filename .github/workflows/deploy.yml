@@ -1,0 +1,60 @@
+# Build dan deploy otomatis ke GitHub Pages setiap ada push ke main.
+# Hasil: https://saskiaa073-creator.github.io/Pasar-nalar-aritmetika-sosial/
+name: Deploy ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # bisa juga dijalankan manual dari tab Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Hanya satu deploy berjalan; deploy lama dibatalkan jika ada push baru.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Pasang library
+        run: npm ci
+
+      - name: Tes
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+
+      # GitHub Pages tidak mengenal rute React (mis. /beranda). Saat halaman
+      # di-refresh, Pages mencari 404.html; salinan index.html ini membuat
+      # React Router tetap membuka halaman yang benar.
+      - name: Salin index.html menjadi 404.html
+        run: cp dist/index.html dist/404.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

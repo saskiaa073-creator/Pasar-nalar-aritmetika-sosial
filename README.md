@@ -27,6 +27,8 @@ npm run build          # membuat versi siap pakai di folder dist/
 
 **Mencoba di HP:** jalankan `npm run dev -- --host`, lalu buka alamat `Network: http://192.168.x.x:5173` yang muncul di terminal dari browser HP.
 
+**Versi online:** https://saskiaa073-creator.github.io/Pasar-nalar-aritmetika-sosial/ . Setiap push ke `main` otomatis dites, di-build, dan di-deploy oleh GitHub Actions ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). Progresnya terlihat di tab **Actions** repositori.
+
 **Mengulang dari awal:** tekan "Keluar" di Peta Pasar. Untuk menghapus semua data, hapus data situs di pengaturan browser.
 
 ## Struktur Singkat
