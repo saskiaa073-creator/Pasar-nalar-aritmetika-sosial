@@ -1,0 +1,466 @@
+# DESAIN — PasarNalar
+
+> Dokumen tahap **Design** (ADDIE). Isinya **BAGAIMANA** aplikasi terlihat dan bekerja: prinsip tampilan, alur layar, komponen, model data, dan arsitektur.
+> Kebutuhan dan alasannya ada di `PRD.md` (kode **T1–T15** merujuk ke matriks temuan di PRD §3.3). Jika dua dokumen bertentangan, **PRD yang menang**, lalu perbarui dokumen ini.
+
+---
+
+## 1. Prinsip Desain
+
+Prinsip 1–5 menurunkan **extraneous load**. Prinsip 6–8 mengelola **intrinsic load** dan menaikkan **germane load**.
+
+| # | Prinsip | Artinya di layar | Dasar |
+|---|---|---|---|
+| 1 | **Satu langkah, satu layar** | Soal, alat, dan jawaban tidak tampil sekaligus | CLT segmentasi · T3 |
+| 2 | **Rumus ada di tempat soal** | Kartu Rumus muncul di layar soal; tidak perlu pindah halaman | Split-attention · T6 (EL02) |
+| 3 | **Warna = makna, selalu sama** | HB selalu biru, HJ selalu oranye, di teks, model, maupun rumus | Tanda & simbol RMT · T7 (EL03) |
+| 4 | **Bersih dan pendek** | Tanpa paragraf teori; satu kalimat ≤ 20 kata; warna lembut | T7 (DS03) |
+| 5 | **Tenang saat berpikir** | Tanpa timer, animasi dekoratif, atau suara latar di layar soal | CLT |
+| 6 | **HB adalah 100%** | Setiap soal persentase memakai model batang dengan HB sebagai batang acuan | Bagian-keseluruhan · T1, T2 |
+| 7 | **Rupiah dulu, baru persen; konkret dulu, baru rumus** | Besar untung dihitung dalam rupiah sebelum dijadikan persen; rumus muncul setelah model | GL01 · concreteness fading · T9 |
+| 8 | **Bertanya, bukan memberi tahu; bantuan memudar** | Umpan balik berupa pertanyaan; sorot otomatis dan contoh berkurang seiring level | MLE · ZPD · T12 |
+
+---
+
+## 2. Peta Layar
+
+```
+/                Masuk (kode siswa, nama panggilan opsional)
+/tes-awal        Tes Awal (tanpa bantuan)
+/cek-prasyarat   5 soal pecahan/persen → menentukan jalur
+/peta            Peta Pasar: Pemanasan · Tingkat 1 · Tingkat 2 · Tingkat 3 · Tantangan
+/level/:id       Tujuan → Kenalan → Contoh → Soal 3 tahap → (Jelaskan ke Teman) → Refleksi
+/rumusku         Ringkasan rumus yang sudah dibuka (masing-masing dengan gambar model)
+/tes-akhir       Tes Akhir + kuesioner beban kognitif
+/peneliti        PIN → ringkasan & ekspor CSV
+```
+
+Navigasi bawah (hanya di /peta dan /rumusku): **🏪 Pasar · 📐 Rumusku**.
+Di dalam level, navigasi bawah disembunyikan agar siswa fokus.
+
+---
+
+## 3. Peta Berjenjang
+
+```
+          [Tes Awal] → [Cek Prasyarat]
+                            │ skor < 3
+                            ▼
+                    🧺 Pemanasan (pecahan ↔ persen)
+                            │
+  ① Tingkat 1  Hitung Untung/Rugi     1A Untung/rugi/impas?   1B Besarnya (Rp)
+                            │
+  ② Tingkat 2  Hitung Persentase      2A % untung             2B % rugi
+                            │
+  ③ Tingkat 3  Soal Cerita Gabungan   3A Cari HJ   3B Cari HB   3C Cerita panjang
+                            │
+  ⭐ Tantangan Transfer (TD): Diskon (opsional)
+                            │
+                       [Tes Akhir]
+```
+
+Urutan ini menjawab EL04 ("bertahap: cari untung dulu, baru persentasenya; jangan loncat ke diskon").
+
+**Aturan buka-kunci** (`src/lib/peta.ts`):
+- Semua level terkunci sampai Cek Prasyarat selesai.
+- Sublevel terbuka **berurutan**: P → 1A → 1B → 2A → 2B → 3A → 3B → 3C → TD.
+- P wajib jika skor < 3, opsional jika tidak.
+- Level terkunci juga tidak bisa dibuka lewat alamat langsung.
+
+Lencana tingkat memakai angka dalam lingkaran netral (bukan 🟦🟨🟧), karena biru dan oranye adalah warna HB/HJ (Aturan 7).
+
+---
+
+## 4. Alur Satu Level
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ 1 TUJUAN          "Kamu akan bisa menghitung persen untung  │ MLE: Intensionalitas
+│                    dari harga beli."  [Kenapa penting?]     │ + Makna
+├─────────────────────────────────────────────────────────────┤
+│ 2 KENALAN         Kartu: Harga Beli (HB) 🟦 · Harga Jual     │ Pre-training (singkat,
+│                    (HJ) 🟧 · Untung · Rugi                   │ bergambar, tanpa teori)
+├─────────────────────────────────────────────────────────────┤
+│ 3 CONTOH LENGKAP  Cerita warung, diselesaikan langkah demi  │ Worked example (GL03)
+│                    langkah; ketuk "Kenapa?" di tiap langkah  │
+├─────────────────────────────────────────────────────────────┤
+│ 4 CONTOH SEBAGIAN Langkah terakhir dikosongkan              │ Fading
+├─────────────────────────────────────────────────────────────┤
+│ 5 SOAL 3 TAHAP    PAHAMI → HITUNG → PERIKSA (2–4 soal)       │ Input → Elaborasi →
+│                    Latihan: sorot otomatis · Mandiri: manual │ Output
+├─────────────────────────────────────────────────────────────┤
+│ 6 JELASKAN KE     (Tingkat 2–3) "Kak Nala bingung, kenapa    │ Self-explanation
+│   TEMAN            pembaginya HB? Bantu jelaskan!"           │ (GL04) · T11
+├─────────────────────────────────────────────────────────────┤
+│ 7 REFLEKSI        "Di mana lagi cara ini dipakai?"           │ Transendensi
+│                    + skala usaha 1–9                         │ + ukur beban
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Expertise reversal:** jika siswa benar tanpa bantuan di 2 soal pertama, tampilkan tombol "Aku sudah paham, langsung soal" pada level berikutnya.
+
+---
+
+## 5. Anatomi Layar Soal 3 Tahap
+
+Lebar acuan 360 px. Contoh: sublevel 2A, mode Mandiri.
+
+### Tahap 1 · PAHAMI (Input) · T5, T13
+
+```
+┌──────────────────────────────┐
+│ ✕   2A · % Untung      1/3   │
+│ ● PAHAMI ○ HITUNG ○ PERIKSA  │
+├──────────────────────────────┤
+│ Ketuk angka, lalu beri label │
+│                         🔊   │
+│ ┌──────────────────────────┐ │
+│ │ Bu Sari membeli 1 lusin  │ │  ← soal per kalimat
+│ │ kaos seharga Rp600.000.  │ │
+│ └──────────────────────────┘ │
+│ ┌──────────────────────────┐ │
+│ │ Setiap kaos dijual       │ │
+│ │ Rp60.000.                │ │
+│ └──────────────────────────┘ │
+│ ┌──────────────────────────┐ │
+│ │ Berapa persen untung     │ │
+│ │ Bu Sari?                 │ │
+│ └──────────────────────────┘ │
+│ Label: [🟦 HB] [🟧 HJ] [❓ Ditanya]│
+│                              │
+│ Soal ini menanyakan…         │  ← jenis pertanyaan (GL05)
+│ ( ) besar untung/rugi (Rp)   │
+│ ( ) persen untung/rugi       │
+│ ( ) harga awal / harga jual  │
+├──────────────────────────────┤
+│ [💡 Bantu aku]    [Lanjut →] │
+└──────────────────────────────┘
+```
+
+**Pemudaran sorot:**
+| Mode | Perilaku |
+|---|---|
+| Contoh | Kata kunci sudah disorot dan diberi label |
+| Latihan Terbimbing | Kata kunci disorot otomatis; siswa **mengonfirmasi** labelnya (HB/HJ/ditanya) |
+| Mandiri | Tanpa sorot; siswa mengetuk dan memberi label sendiri |
+
+Jika label keliru, umpan balik berupa pertanyaan: "Rp60.000 itu harga untuk berapa kaos? Apakah itu harga jual semuanya?"
+
+### Tahap 2 · HITUNG (Elaborasi) · T1, T3, T10
+
+```
+┌──────────────────────────────┐
+│ 📌 Catatanku (sticky)        │
+│ 🟦 HB Rp600.000 (12 kaos)    │
+│ 🟧 HJ Rp60.000/kaos ❓ % untung│
+├──────────────────────────────┤
+│ Tebak dulu: untungnya…       │  ← prediksi (GL02)
+│ ( ) < 10% (•) 10–30% ( ) >30%│
+├──────────────────────────────┤
+│  🟦 HB = 100%                │  ← Model Batang
+│ [████████████████]           │
+│  🟧 HJ                       │
+│ [████████████████▒▒▒]        │
+│                  └untung┘    │
+├──────────────────────────────┤
+│ Langkah 1 · Besar untung (Rp)│  ← Kalkulator Langkah
+│  HJ total  [720.000]         │
+│  − HB      [600.000]         │
+│  = untung  [120.000] ✓       │
+│ Langkah 2 · Bandingkan dengan│
+│  yang 100%                   │
+│  120.000 ÷ [ pilih ▾ ]       │  ← siswa memilih pembagi
+│            🟦 HB / 🟧 HJ     │
+│ Langkah 3 · × 100% = [ ] %   │
+│                              │
+│ 📐 Kartu Rumus (terbuka)     │
+│ % untung = untung ÷ 🟦HB ×100%│ ← penyebut menyala biru
+├──────────────────────────────┤
+│ [💡 Bantu aku]    [Lanjut →] │
+└──────────────────────────────┘
+```
+
+### Tahap 3 · PERIKSA (Output) · T10, T14
+
+```
+┌──────────────────────────────┐
+│ 📌 Catatanku ▾               │
+├──────────────────────────────┤
+│ Hasilmu: 20%                 │
+│ Tebakanmu: 10–30% ✓          │
+├──────────────────────────────┤
+│ Masuk akal?                  │
+│ Untung Rp120.000 dari modal  │
+│ Rp600.000. Sekitar 1/5?      │
+│ (•) Ya  ( ) Cek lagi         │
+├──────────────────────────────┤
+│ Pilih kesimpulan:            │
+│ ( ) Bu Sari untung 20%.      │
+│ ( ) Bu Sari untung Rp20.     │
+│ ( ) Bu Sari rugi 20%.        │
+├──────────────────────────────┤
+│ [💡 Bantu aku]    [Selesai ✓]│
+└──────────────────────────────┘
+```
+
+---
+
+## 6. Komponen Alat Psikologis
+
+| Komponen | Fungsi RMT | Perilaku | Temuan |
+|---|---|---|---|
+| `ModelBatang` | Bagian-keseluruhan; HB = unit 100% | Batang HB (biru) selalu acuan 100%. Batang HJ (oranye) lebih panjang (untung, hijau) atau lebih pendek (rugi). Mode "cari harga awal": label HJ = (100 ± p)% | T1, T2 |
+| `KartuRumus` | Rumus sebagai alat, bukan hafalan | Satu rumus per kartu; tiap bagian rumus ditautkan ke ruas model; penyebut selalu berwarna HB | T1, T6 |
+| `KalkulatorLangkah` | Perencanaan tindakan (Learning Activity) | Langkah berurutan; aritmetika dihitung otomatis; **pembagi dipilih siswa** | T3, T4 |
+| `KalimatSoal` | Input: persepsi terorganisasi | Soal per kalimat; sorot otomatis/manual; label HB/HJ/ditanya | T5 |
+| `PilihJenisPertanyaan` | Analisis tugas | 3 pilihan jenis pertanyaan | T13 |
+| `Catatanku` | Mengurangi beban memori kerja | Sticky, bisa dilipat | T3, T6 |
+| `TebakPeriksa` | Metakognisi (Output) | Prediksi kisaran → bandingkan → "masuk akal?" | T10 |
+| `GarisPersenGanda` | Prasyarat persen | Dua garis sejajar 0–100% ↔ nilai | Pemanasan (T4) |
+
+**Satu model untuk semua kasus (T2):**
+
+```
+% untung      HB ████████████ 100%      HJ ████████████▒▒▒ (100+p)%
+% rugi        HB ████████████ 100%      HJ █████████░░░    (100−p)%
+cari HB       HJ diketahui = (100+p)% dari HB  →  HB = HJ ÷ (100+p)%
+diskon        Harga awal ████████████ 100%   Bayar █████████░░░ (100−d)%
+```
+
+---
+
+## 7. Bantuan Bertingkat & Umpan Balik
+
+### 7.1 Bantuan "Kak Nala" (T12)
+Kak Nala adalah karakter orisinal (penjaga warung), tampil sebagai ikon kecil di balon bantuan.
+
+| Tingkat | Nama | Contoh (2A) | Bintang |
+|---|---|---|---|
+| 1 | Orientasi | "Persen untung dibandingkan dengan harga yang mana, yang jadi 100%?" | Tetap |
+| 2 | Alat | "Lihat model batang. Batang mana yang panjangnya 100%?" | Tetap |
+| 3 | Langkah | "Langkah 2: 120.000 ÷ HB. HB-nya berapa?" | −1 |
+| 4 | Contoh serupa | Contoh lengkap dengan angka lain (HB Rp400.000, HJ Rp500.000 → 25%) | −1 |
+
+Tingkat berikutnya hanya muncul jika siswa menekan "Masih bingung" (jeda 10 detik). Bantuan dibedakan per tahap.
+
+### 7.2 Umpan balik diagnostik (T14): beri tahu langkah yang keliru
+
+| Fase | Pola kesalahan | Umpan balik |
+|---|---|---|
+| Input | Memakai Rp60.000 sebagai HJ total | "Langkah 1 perlu dicek. Rp60.000 itu harga untuk berapa kaos?" |
+| Elaborasi | Pembagi HJ: 120.000 ÷ 720.000 ≈ 16,7% | "Langkah 2 perlu dicek. Di model batang, yang 100% itu HB atau HJ?" |
+| Elaborasi | Cari HB: 69.000 − 15% × 69.000 = 58.650 | "15% itu dihitung dari HB, bukan dari HJ. Coba lihat: HJ = 115% dari HB." |
+| Output | "20" tanpa %, atau "untung Rp20" | "Angkanya sudah benar. Satuannya apa?" |
+| Tidak dikenali | — | "Belum tepat. Cek Langkah 1 dulu, atau minta bantuan Kak Nala?" |
+
+"Belum tepat" ditampilkan dengan warna amber, bukan merah, dan selalu disertai teks.
+
+---
+
+## 8. Desain Visual
+
+### 8.1 Warna
+Tema warung pagi: lembut dan tidak mencolok (EL03, DS03). **Warna makna tidak boleh dipakai untuk hal lain.**
+
+| Token | Hex | Makna / pemakaian |
+|---|---|---|
+| `--bg` | `#FFF9F0` | Latar (krem) |
+| `--surface` | `#FFFFFF` | Kartu |
+| `--ink` | `#1F2A37` | Teks utama, tombol utama |
+| `--ink-soft` | `#5B6675` | Teks sekunder |
+| `--hb` | `#2563EB` | **Harga Beli** (biru) |
+| `--hj` | `#C2410C` | **Harga Jual** (oranye tua) |
+| `--untung` | `#15803D` | Ruas untung |
+| `--rugi` | `#9F1239` | Ruas rugi (merah tua; bukan untuk "salah") |
+| `--retry` | `#B45309` | Umpan balik "belum tepat" (amber) |
+| `--accent` | `#FACC15` | Bintang (hanya di luar layar soal) |
+
+Warna HB/HJ selalu disertai label teks "HB"/"HJ" (untuk siswa yang buta warna). Cek kontras ≥ 4.5:1.
+
+### 8.2 Tipografi
+- **Nunito** atau **Plus Jakarta Sans**, di-host sendiri agar bisa offline.
+- Teks soal 18 px · teks biasa 16 px · minimum 14 px.
+- Angka rupiah di soal ditebalkan.
+- Format: `Rp600.000`, `20%`.
+
+### 8.3 Tata letak
+Kolom tunggal, lebar konten maksimal 480 px, jarak kelipatan 8 px, target sentuh ≥ 44 px, tombol utama selebar layar di bawah.
+
+---
+
+## 9. Gamifikasi yang Aman
+
+| Dipakai ✅ | Tidak dipakai ❌ |
+|---|---|
+| Peta warung/pasar yang terbuka bertahap | Leaderboard |
+| Bintang 1–3 berdasarkan proses (tahap lengkap, cek kewajaran, refleksi) | Bintang berdasarkan kecepatan, timer |
+| Lencana "Penjaga Harga Beli" (5 soal berturut-turut pembagi tepat) | Animasi/suara saat mengerjakan |
+| Perayaan singkat setelah level selesai | Warna ramai (EL03) |
+
+---
+
+## 10. Aksesibilitas
+
+- Label teks di semua tombol; warna tidak menjadi satu-satunya penanda.
+- 🔊 baca soal (`speechSynthesis`, `id-ID`), disembunyikan jika tidak didukung.
+- Model batang bisa diisi lewat ketukan dan angka, tanpa wajib menyeret.
+- Hormati `prefers-reduced-motion`.
+
+---
+
+## 11. Model Data
+
+### 11.1 Soal (`src/data/soal/*.json`)
+
+```json
+{
+  "id": "2A-M-01",
+  "sublevel": "2A",
+  "mode": "mandiri",
+  "jenisPertanyaan": "persen",
+  "temuan": ["T1", "T5", "T10"],
+  "petaKognitif": {
+    "konten": "persentase untung",
+    "modalitas": ["verbal", "numerik", "visual"],
+    "operasiMental": ["identifikasi", "perbandingan", "bagian-keseluruhan"],
+    "fungsiPrasyarat": ["persepsi data jelas", "presisi"],
+    "kompleksitas": 2,
+    "abstraksi": 2
+  },
+  "literasi": "menerapkan",
+  "kalimat": [
+    "Bu Sari membeli 1 lusin kaos seharga Rp600.000.",
+    "Setiap kaos dijual Rp60.000.",
+    "Berapa persen untung Bu Sari?"
+  ],
+  "kataKunci": [
+    { "teks": "1 lusin", "nilai": 12, "label": "jumlah" },
+    { "teks": "Rp600.000", "nilai": 600000, "label": "HB" },
+    { "teks": "Rp60.000", "nilai": 60000, "label": "HJ-satuan" },
+    { "teks": "persen untung", "label": "ditanya" }
+  ],
+  "prediksi": { "pilihan": ["< 10%", "10–30%", "> 30%"], "benar": 1 },
+  "model": { "acuan": "HB", "kasus": "untung" },
+  "langkah": [
+    { "id": 1, "label": "HJ total", "jawaban": 720000 },
+    { "id": 2, "label": "Besar untung", "jawaban": 120000 },
+    { "id": 3, "label": "Pembagi", "jawaban": "HB" },
+    { "id": 4, "label": "% untung", "jawaban": 20, "satuan": "%" }
+  ],
+  "polaKesalahan": [
+    { "langkah": 1, "nilai": 60000, "fase": "input",
+      "umpanBalik": "Rp60.000 itu harga untuk berapa kaos?" },
+    { "langkah": 3, "nilai": "HJ", "fase": "elaborasi",
+      "umpanBalik": "Di model batang, yang 100% itu HB atau HJ?" },
+    { "langkah": 4, "nilai": 16.67, "toleransi": 0.1, "fase": "elaborasi",
+      "umpanBalik": "Sepertinya kamu membagi dengan HJ. Persen untung dibandingkan dengan modal awal." }
+  ],
+  "bantuan": {
+    "pahami":  ["Kalimat mana yang menyebut harga beli?", "…", "…", "…"],
+    "hitung":  ["Yang jadi 100% itu harga yang mana?", "Lihat batang biru.", "120.000 ÷ HB = …", "Contoh: HB Rp400.000, HJ Rp500.000 …"],
+    "periksa": ["Untung Rp120.000 dari Rp600.000, kira-kira berapa bagian?", "…", "…", "…"]
+  },
+  "kesimpulan": { "pilihan": ["Bu Sari untung 20%.", "Bu Sari untung Rp20.", "Bu Sari rugi 20%."], "benar": 0 },
+  "transendensi": "Kalau Bu Sari menjual tas, cara menghitung persennya sama, yaitu dibandingkan dengan …"
+}
+```
+
+**Cek hitungan contoh di dokumen ini:**
+- 2A: HJ total 12 × 60.000 = 720.000; untung 120.000; 120.000 ÷ 600.000 = 20% ✔ (salah pembagi HJ: 120.000 ÷ 720.000 ≈ 16,67%)
+- 2B: HB Rp800.000, HJ Rp680.000 → rugi 120.000 → 120.000 ÷ 800.000 = 15% ✔ (salah pembagi HJ ≈ 17,65%)
+- 3B: HJ Rp69.000, untung 15% → HB = 69.000 ÷ 1,15 = 60.000 ✔ (miskonsepsi 69.000 − 10.350 = 58.650)
+- Bantuan tingkat 4: HB 400.000, HJ 500.000 → 100.000 ÷ 400.000 = 25% ✔
+
+### 11.2 Log (localStorage → CSV)
+
+```json
+{
+  "kodeSiswa": "S01",
+  "tes": { "awal": { "skor": 4, "maks": 10 }, "akhir": null },
+  "prasyarat": { "skor": 2, "jalur": "pemanasan" },
+  "log": [
+    { "soalId": "2A-M-01", "tahap": "pahami", "event": "label", "kata": "Rp60.000", "label": "HJ-total", "benar": false },
+    { "soalId": "2A-M-01", "tahap": "hitung", "event": "pilihPembagi", "nilai": "HB", "benar": true },
+    { "soalId": "2A-M-01", "tahap": "hitung", "event": "bantuan", "tingkat": 1 },
+    { "soalId": "2A-M-01", "tahap": "periksa", "event": "cekKewajaran", "ubahJawaban": false }
+  ],
+  "refleksi": [{ "level": "2A", "usaha": 5, "transendensi": "jualan online" }],
+  "jelaskan": [{ "level": "2A", "teks": "karena harga beli itu modal awal jadi 100%" }],
+  "kuesionerBeban": null
+}
+```
+
+Nama panggilan disimpan terpisah (`displayName`) dan **tidak** ikut diekspor.
+
+**Kunci localStorage** (diterapkan di Fase 1, `src/lib/storage.ts`):
+
+| Kunci | Isi |
+|---|---|
+| `pasarnalar:v1:siswa:<KODE>` | Data siswa seperti di atas, ditambah `versi`, `dibuat`, `progres.selesai`. Setiap event di `log` memiliki `waktu` (ISO). |
+| `pasarnalar:v1:nama:<KODE>` | Nama panggilan (hanya di perangkat, tidak diekspor) |
+| `pasarnalar:v1:aktif` | Kode siswa yang sedang masuk |
+| `pasarnalar:v1:rusak:<KODE>:<waktu>` | Cadangan data yang tidak bisa dibaca (tidak dihapus, untuk peneliti) |
+
+Data disimpan **per kode siswa** supaya satu HP bisa dipakai bergantian. "Keluar" hanya melepas siswa aktif; data tetap ada.
+
+---
+
+## 12. Arsitektur Teknis
+
+| Lapisan | Pilihan | Alasan |
+|---|---|---|
+| Build | Vite | Ringan, cepat |
+| UI | React + TypeScript | Komponen reusable; tipe data soal aman |
+| Styling | Tailwind CSS | Token warna HB/HJ konsisten |
+| Routing | React Router | Halaman sesuai §2 |
+| Simpan | `localStorage` lewat `storage.ts` | Tanpa server di MVP |
+| Android | `vite-plugin-pwa` (dapat dipasang). APK via Capacitor jika diwajibkan | PRD §11 |
+| Uji | Vitest + Testing Library | Logika penilaian & diagnosis |
+| Deploy | Vercel / Netlify / GitHub Pages | Gratis, cukup bagikan link |
+
+### Struktur folder
+
+```
+game Aritmetika sosial/
+├── CLAUDE.md
+├── PRD.md
+├── DESAIN.md
+├── README.md
+├── docs/
+│   └── pedoman-wawancara-S01.docx   ← pedoman + hasil wawancara (tanpa nama siswa)
+├── public/icons/
+├── src/
+│   ├── pages/        Masuk, TesAwal, CekPrasyarat, Peta, Level, Rumusku, TesAkhir, Peneliti
+│   ├── components/
+│   │   ├── alat/     ModelBatang, KartuRumus, KalkulatorLangkah, GarisPersenGanda
+│   │   ├── soal/     KalimatSoal, PilihJenisPertanyaan, Catatanku, TebakPeriksa,
+│   │   │             TahapPahami, TahapHitung, TahapPeriksa, JelaskanKeTeman
+│   │   └── ui/       Tombol, Kartu, BalonBantuan, SkalaUsaha
+│   ├── data/
+│   │   ├── peta.json
+│   │   └── soal/     prasyarat.json, pemanasan.json, 1A.json … 3C.json,
+│   │                 transfer-diskon.json, tes-awal.json, tes-akhir.json
+│   ├── konteks/      siswaKonteks.ts, PenyediaSiswa.tsx (data siswa aktif untuk semua halaman)
+│   ├── lib/          penilaian.ts, diagnosis.ts, storage.ts, format.ts, ekspor.ts,
+│   │                 kodeSiswa.ts, peta.ts, bankSoal.ts
+│   └── types.ts
+└── tests/            lib/, data/ (cek ulang kunci jawaban), pages/ (alur siswa)
+```
+
+---
+
+## 13. Catatan Keputusan Development
+
+Jejak keputusan yang diambil saat pengembangan (ADDIE). Tambahkan baris baru setiap kali keputusan berubah.
+
+| Tanggal | Fase | Keputusan | Alasan |
+|---|---|---|---|
+| 27-11-2026 | 1 | Kode siswa: huruf dan angka, 2–10 karakter, otomatis huruf besar (`s01` → `S01`) | Sederhana; sama dengan format kode informan |
+| 27-11-2026 | 1 | Data disimpan per kode siswa; data rusak dicadangkan, tidak dihapus | HP bisa dipakai bergantian; data penelitian tidak boleh hilang |
+| 27-11-2026 | 1 | Cek Prasyarat: 5 soal pilihan ganda, satu per layar, tanpa tanda benar/salah selama tes, dikerjakan sekali | Mengukur kemampuan awal secara murni (asesmen) |
+| 27-11-2026 | 1 | Soal prasyarat masih **contoh**, belum divalidasi ahli | Divalidasi bersama bank soal di Fase 4 |
+| 27-11-2026 | 1 | Sublevel terbuka berurutan (1A → 1B → …), bukan hanya per tingkat | EL04: bertahap, tidak melompat |
+| 27-11-2026 | 1 | Lencana tingkat memakai angka netral, bukan 🟦🟨🟧 | Biru/oranye khusus HB/HJ (Aturan 7) |
+| 27-11-2026 | 1 | Font sementara memakai huruf bawaan HP; Nunito di-host sendiri di Fase 5 | Tanpa library tambahan; bersamaan dengan fitur offline |
+| 27-11-2026 | 1 | Token warna Tailwind memakai nama `--color-bg`, `--color-hb`, dst. (kelas `bg-bg`, `text-hb`) | Tailwind v4 mewajibkan awalan `--color-`; nama tetap sama dengan §8.1 |
+| 27-11-2026 | 1 | Halaman Level sementara punya tombol "Tandai selesai (uji)" yang **hanya** muncul saat `npm run dev`; event dicatat dengan `uji: true` | Untuk mencoba buka-kunci sebelum isi level dibuat |

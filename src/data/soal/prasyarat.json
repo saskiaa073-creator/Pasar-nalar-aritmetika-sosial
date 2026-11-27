@@ -1,0 +1,46 @@
+{
+  "catatan": "CONTOH Fase 1, belum divalidasi ahli. Ganti/validasi sebelum uji coba. Pastikan tidak sama dengan soal Tes Awal/Akhir (Fase 4).",
+  "batasPemanasanWajib": 3,
+  "soal": [
+    {
+      "id": "PR-01",
+      "indikator": "pecahan-ke-persen",
+      "pertanyaan": "1/4 sama dengan berapa persen?",
+      "pilihan": ["4%", "25%", "14%", "40%"],
+      "benar": 1,
+      "cek": "1 ÷ 4 = 0,25 → 25%. Pengecoh: 4% (penyebut), 14% (angka digabung), 40%."
+    },
+    {
+      "id": "PR-02",
+      "indikator": "pecahan-ke-persen",
+      "pertanyaan": "3/5 sama dengan berapa persen?",
+      "pilihan": ["35%", "30%", "60%", "53%"],
+      "benar": 2,
+      "cek": "3 ÷ 5 = 0,6 → 60%. Pengecoh: 35% dan 53% (angka digabung), 30%."
+    },
+    {
+      "id": "PR-03",
+      "indikator": "menyederhanakan-pecahan",
+      "pertanyaan": "Bentuk paling sederhana dari 15/60 adalah …",
+      "pilihan": ["3/12", "5/20", "1/5", "1/4"],
+      "benar": 3,
+      "cek": "FPB(15, 60) = 15 → 15/60 = 1/4. Pengecoh: 3/12 dan 5/20 senilai tetapi belum paling sederhana; 1/5 salah."
+    },
+    {
+      "id": "PR-04",
+      "indikator": "persen-ke-pecahan",
+      "pertanyaan": "40% jika ditulis sebagai pecahan paling sederhana adalah …",
+      "pilihan": ["2/5", "4/10", "4/100", "1/4"],
+      "benar": 0,
+      "cek": "40% = 40/100, FPB(40, 100) = 20 → 2/5. Pengecoh: 4/10 senilai tetapi belum paling sederhana; 4/100 dan 1/4 salah."
+    },
+    {
+      "id": "PR-05",
+      "indikator": "persen-dari-bilangan",
+      "pertanyaan": "45 adalah berapa persen dari 60?",
+      "pilihan": ["15%", "45%", "75%", "133%"],
+      "benar": 2,
+      "cek": "45 ÷ 60 = 0,75 → 75%. Pengecoh: 133% (pembagi terbalik, 60 ÷ 45 ≈ 1,33), 15% (selisih), 45% (angka disalin)."
+    }
+  ]
+}

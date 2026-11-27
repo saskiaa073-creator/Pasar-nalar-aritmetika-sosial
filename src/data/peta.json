@@ -1,0 +1,54 @@
+{
+  "catatan": "Data contoh Fase 1. Urutan dan judul mengikuti PRD §7 dan DESAIN §3. Tujuan level perlu ditinjau dosen.",
+  "tingkat": [
+    {
+      "id": "pemanasan",
+      "judul": "Pemanasan",
+      "lencana": "🧺",
+      "jenis": "pemanasan",
+      "sublevel": [
+        { "id": "P", "judul": "Pecahan dan persen", "tujuan": "Kamu akan bisa mengubah pecahan menjadi persen." }
+      ]
+    },
+    {
+      "id": "1",
+      "judul": "Tingkat 1 · Hitung Untung/Rugi",
+      "lencana": "1",
+      "jenis": "utama",
+      "sublevel": [
+        { "id": "1A", "judul": "Untung, rugi, atau impas?", "tujuan": "Kamu akan bisa menentukan pedagang untung, rugi, atau impas." },
+        { "id": "1B", "judul": "Besar untung/rugi (Rp)", "tujuan": "Kamu akan bisa menghitung besar untung atau rugi dalam rupiah." }
+      ]
+    },
+    {
+      "id": "2",
+      "judul": "Tingkat 2 · Hitung Persentase",
+      "lencana": "2",
+      "jenis": "utama",
+      "sublevel": [
+        { "id": "2A", "judul": "Persen untung", "tujuan": "Kamu akan bisa menghitung persen untung dari harga beli." },
+        { "id": "2B", "judul": "Persen rugi", "tujuan": "Kamu akan bisa menghitung persen rugi dari harga beli." }
+      ]
+    },
+    {
+      "id": "3",
+      "judul": "Tingkat 3 · Soal Cerita Gabungan",
+      "lencana": "3",
+      "jenis": "utama",
+      "sublevel": [
+        { "id": "3A", "judul": "Mencari harga jual", "tujuan": "Kamu akan bisa mencari harga jual jika harga beli dan persennya diketahui." },
+        { "id": "3B", "judul": "Mencari harga beli", "tujuan": "Kamu akan bisa mencari harga beli jika harga jual dan persennya diketahui." },
+        { "id": "3C", "judul": "Cerita panjang", "tujuan": "Kamu akan bisa menyelesaikan soal cerita panjang langkah demi langkah." }
+      ]
+    },
+    {
+      "id": "tantangan",
+      "judul": "Tantangan Transfer",
+      "lencana": "⭐",
+      "jenis": "tantangan",
+      "sublevel": [
+        { "id": "TD", "judul": "Diskon", "tujuan": "Kamu akan memakai cara yang sama untuk menghitung diskon." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/*
+  Token warna dari DESAIN.md §8.1.
+  Tailwind v4 membaca variabel --color-* menjadi kelas, mis. --color-hb → text-hb, bg-hb.
+  WARNA MAKNA (hb, hj, untung, rugi) TIDAK BOLEH dipakai untuk hal lain,
+  dan selalu disertai label teks "HB"/"HJ"/"untung"/"rugi". (Aturan Pedagogis 7, T7)
+*/
+@theme {
+  --color-bg: #FFF9F0;        /* latar krem */
+  --color-surface: #FFFFFF;   /* kartu */
+  --color-ink: #1F2A37;       /* teks utama, tombol utama */
+  --color-ink-soft: #5B6675;  /* teks sekunder */
+  --color-line: #E7DFD3;      /* garis tepi netral */
+  --color-muted: #F3EEE6;     /* latar netral untuk yang terkunci */
+
+  --color-hb: #2563EB;        /* Harga Beli (biru) */
+  --color-hj: #C2410C;        /* Harga Jual (oranye tua) */
+  --color-untung: #15803D;    /* ruas untung */
+  --color-rugi: #9F1239;      /* ruas rugi (bukan untuk "salah") */
+  --color-retry: #B45309;     /* "belum tepat" (amber) */
+  --color-accent: #FACC15;    /* bintang, hanya di luar layar soal */
+
+  /* Sementara memakai huruf bawaan HP. Nunito di-host sendiri pada Fase 5 (offline). */
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-sans text-base antialiased;
+    min-width: 320px;
+  }
+  /* Kotak isian minimal 16 px agar HP tidak memperbesar layar otomatis. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Hormati pengaturan "kurangi gerakan" di HP. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
