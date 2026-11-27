@@ -10,7 +10,7 @@ function kelas(varian: Varian, penuh: boolean, tambahan = '') {
     'disabled:cursor-not-allowed disabled:opacity-50'
   const gaya =
     varian === 'utama'
-      ? 'bg-ink text-white hover:bg-ink/90'
+      ? 'bg-primary text-white hover:bg-primary-hover'
       : 'border border-line bg-surface text-ink hover:bg-muted'
   return `${dasar} ${gaya} ${penuh ? 'w-full' : ''} ${tambahan}`.trim()
 }

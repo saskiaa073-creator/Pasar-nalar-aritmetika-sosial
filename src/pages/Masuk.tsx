@@ -59,7 +59,7 @@ export function Masuk() {
             maxLength={PANJANG_MAKS + 4}
             aria-describedby="kode-bantu kode-galat"
             aria-invalid={galat !== null}
-            className="min-h-12 rounded-xl border border-line bg-surface px-4 text-lg uppercase tracking-wider"
+            className="min-h-12 rounded-xl border border-line bg-surface px-4 text-lg focus:bg-focus-bg uppercase tracking-wider"
           />
           <p id="kode-bantu" className="text-sm text-ink-soft">
             Kode dari peneliti, misalnya S01.
@@ -82,7 +82,7 @@ export function Masuk() {
             autoComplete="off"
             maxLength={NAMA_MAKS}
             aria-describedby="nama-bantu"
-            className="min-h-12 rounded-xl border border-line bg-surface px-4 text-lg"
+            className="min-h-12 rounded-xl border border-line bg-surface px-4 text-lg focus:bg-focus-bg"
           />
           <p id="nama-bantu" className="text-sm text-ink-soft">
             Hanya tersimpan di HP ini, tidak dikirim ke mana pun.

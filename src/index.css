@@ -7,12 +7,17 @@
   dan selalu disertai label teks "HB"/"HJ"/"untung"/"rugi". (Aturan Pedagogis 7, T7)
 */
 @theme {
-  --color-bg: #FFF9F0;        /* latar krem */
-  --color-surface: #FFFFFF;   /* kartu */
-  --color-ink: #1F2A37;       /* teks utama, tombol utama */
-  --color-ink-soft: #5B6675;  /* teks sekunder */
-  --color-line: #E7DFD3;      /* garis tepi netral */
-  --color-muted: #F3EEE6;     /* latar netral untuk yang terkunci */
+  /* Tema krem hangat. Kontras teks dicek ≥ 4.5:1 (lihat DESAIN §8.1). */
+  --color-bg: #FFF9F0;            /* latar halaman (krem) */
+  --color-surface: #FFFDF8;       /* kartu dan kotak isian */
+  --color-line: #E8D9C0;          /* garis tepi */
+  --color-focus-bg: #F5E9D6;      /* latar kotak isian saat fokus (teks di atasnya hanya ink) */
+  --color-focus: #C08A52;         /* garis fokus (keyboard/ketukan) */
+  --color-primary: #7C5A3A;       /* tombol utama, tulisan putih */
+  --color-primary-hover: #6A4C30; /* tombol utama saat disorot */
+  --color-ink: #3B2F25;           /* teks utama */
+  --color-ink-soft: #5B6675;      /* teks sekunder */
+  --color-muted: #F3EEE6;         /* latar netral untuk yang terkunci */
 
   --color-hb: #2563EB;        /* Harga Beli (biru) */
   --color-hj: #C2410C;        /* Harga Jual (oranye tua) */
@@ -40,7 +45,7 @@
     font-size: 16px;
   }
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 }

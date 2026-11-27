@@ -260,14 +260,29 @@ Tingkat berikutnya hanya muncul jika siswa menekan "Masih bingung" (jeda 10 deti
 ## 8. Desain Visual
 
 ### 8.1 Warna
-Tema warung pagi: lembut dan tidak mencolok (EL03, DS03). **Warna makna tidak boleh dipakai untuk hal lain.**
+Tema warung pagi: krem hangat, lembut dan tidak mencolok (EL03, DS03). **Warna makna tidak boleh dipakai untuk hal lain.**
 
-| Token | Hex | Makna / pemakaian |
+Di kode, setiap token ditulis dengan awalan `--color-` di `src/index.css`. Contoh: `--hb` → `--color-hb` → kelas `text-hb`.
+
+**Warna tampilan (tema krem hangat):**
+
+| Token | Hex | Pemakaian |
 |---|---|---|
-| `--bg` | `#FFF9F0` | Latar (krem) |
-| `--surface` | `#FFFFFF` | Kartu |
-| `--ink` | `#1F2A37` | Teks utama, tombol utama |
+| `--bg` | `#FFF9F0` | Latar halaman (krem) |
+| `--surface` | `#FFFDF8` | Kartu dan kotak isian |
+| `--line` | `#E8D9C0` | Garis tepi kartu dan kotak isian |
+| `--focus-bg` | `#F5E9D6` | Latar kotak isian/pilihan saat fokus (teks di atasnya hanya `--ink`) |
+| `--focus` | `#C08A52` | Garis fokus |
+| `--primary` | `#7C5A3A` | Tombol utama, tulisan putih |
+| `--primary-hover` | `#6A4C30` | Tombol utama saat disorot |
+| `--ink` | `#3B2F25` | Teks utama |
 | `--ink-soft` | `#5B6675` | Teks sekunder |
+| `--muted` | `#F3EEE6` | Latar level yang terkunci |
+
+**Warna makna (tidak berubah):**
+
+| Token | Hex | Makna |
+|---|---|---|
 | `--hb` | `#2563EB` | **Harga Beli** (biru) |
 | `--hj` | `#C2410C` | **Harga Jual** (oranye tua) |
 | `--untung` | `#15803D` | Ruas untung |
@@ -275,7 +290,18 @@ Tema warung pagi: lembut dan tidak mencolok (EL03, DS03). **Warna makna tidak bo
 | `--retry` | `#B45309` | Umpan balik "belum tepat" (amber) |
 | `--accent` | `#FACC15` | Bintang (hanya di luar layar soal) |
 
-Warna HB/HJ selalu disertai label teks "HB"/"HJ" (untuk siswa yang buta warna). Cek kontras ≥ 4.5:1.
+Warna HB/HJ selalu disertai label teks "HB"/"HJ" (untuk siswa yang buta warna).
+
+**Cek kontras (WCAG, dihitung 27-11-2026):**
+
+| Pasangan | Rasio | Target |
+|---|---|---|
+| `--ink` di `--bg` / `--surface` / `--focus-bg` | 12,39 / 12,76 / 10,81 | ≥ 4,5 ✔ |
+| `--ink-soft` di `--bg` / `--surface` / `--muted` | 5,57 / 5,73 / 5,05 | ≥ 4,5 ✔ |
+| Putih di `--primary` / `--primary-hover` | 6,21 / 7,81 | ≥ 4,5 ✔ |
+| `--hb` / `--hj` / `--untung` / `--retry` di `--surface` | 5,08 / 5,09 / 4,93 / 4,94 | ≥ 4,5 ✔ |
+| `--hb` / `--hj` / `--untung` / `--retry` di `--focus-bg` | 4,31 / 4,32 / 4,18 / 4,19 | ✘. Karena itu warna makna **tidak boleh** ditaruh di atas `--focus-bg` atau `--muted`. |
+| Garis `--focus` di `--bg` / `--surface` | 2,87 / 2,95 | Di bawah 3:1 (WCAG 1.4.11, komponen non-teks). Alternatif yang lolos: `#A8743F` (3,83 / 3,95). |
 
 ### 8.2 Tipografi
 - **Nunito** atau **Plus Jakarta Sans**, di-host sendiri agar bisa offline.
@@ -463,4 +489,5 @@ Jejak keputusan yang diambil saat pengembangan (ADDIE). Tambahkan baris baru set
 | 27-11-2026 | 1 | Lencana tingkat memakai angka netral, bukan 🟦🟨🟧 | Biru/oranye khusus HB/HJ (Aturan 7) |
 | 27-11-2026 | 1 | Font sementara memakai huruf bawaan HP; Nunito di-host sendiri di Fase 5 | Tanpa library tambahan; bersamaan dengan fitur offline |
 | 27-11-2026 | 1 | Token warna Tailwind memakai nama `--color-bg`, `--color-hb`, dst. (kelas `bg-bg`, `text-hb`) | Tailwind v4 mewajibkan awalan `--color-`; nama tetap sama dengan §8.1 |
+| 27-11-2026 | 1 | Tema krem hangat: kartu `#FFFDF8`, garis `#E8D9C0`, fokus `#C08A52` dengan latar `#F5E9D6`, tombol utama `#7C5A3A`, teks `#3B2F25`. Warna makna tetap. | Permintaan pemilik proyek; tampilan lebih hangat dan lembut (EL03). Kontras teks dicek di §8.1. |
 | 27-11-2026 | 1 | Halaman Level sementara punya tombol "Tandai selesai (uji)" yang **hanya** muncul saat `npm run dev`; event dicatat dengan `uji: true` | Untuk mencoba buka-kunci sebelum isi level dibuat |

@@ -98,7 +98,7 @@ export function CekPrasyarat() {
         {soal.pilihan.map((teks, i) => (
           <label
             key={teks}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-line bg-surface px-4 py-3 text-lg has-checked:border-ink has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-ink"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-line bg-surface px-4 py-3 text-lg has-checked:border-ink has-checked:font-semibold has-focus-visible:bg-focus-bg has-focus-visible:outline-3 has-focus-visible:outline-focus"
           >
             <input
               type="radio"
@@ -106,7 +106,7 @@ export function CekPrasyarat() {
               value={i}
               checked={pilihan === i}
               onChange={() => setPilihan(i)}
-              className="size-5 accent-ink"
+              className="size-5 accent-primary"
             />
             {teks}
           </label>
