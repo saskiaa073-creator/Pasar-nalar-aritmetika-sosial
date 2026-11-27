@@ -28,15 +28,55 @@ Prinsip 1–5 menurunkan **extraneous load**. Prinsip 6–8 mengelola **intrinsi
 /                Masuk (kode siswa, nama panggilan opsional)
 /tes-awal        Tes Awal (tanpa bantuan)
 /cek-prasyarat   5 soal pecahan/persen → menentukan jalur
-/peta            Peta Pasar: Pemanasan · Tingkat 1 · Tingkat 2 · Tingkat 3 · Tantangan
+/beranda         Beranda: sapaan, Lanjutkan belajar, ringkasan, Jalur belajarmu
+/peta            Peta Pasar: daftar semua level + cara membukanya
 /level/:id       Tujuan → Kenalan → Contoh → Soal 3 tahap → (Jelaskan ke Teman) → Refleksi
 /rumusku         Ringkasan rumus yang sudah dibuka (masing-masing dengan gambar model)
+/profil          Kode siswa, ubah nama panggilan (hanya di perangkat), Keluar
 /tes-akhir       Tes Akhir + kuesioner beban kognitif
 /peneliti        PIN → ringkasan & ekspor CSV
 ```
 
-Navigasi bawah (hanya di /peta dan /rumusku): **🏪 Pasar · 📐 Rumusku**.
-Di dalam level, navigasi bawah disembunyikan agar siswa fokus.
+**Setelah Masuk:**
+- Siswa baru: Masuk → Tes Awal → Cek Prasyarat → **Beranda**. Tes Awal wajib sebelum belajar, supaya skornya mengukur kemampuan *sebelum* belajar (validitas pre-test).
+- Siswa lama (Cek Prasyarat sudah dikerjakan): Masuk → **Beranda**.
+
+**Navigasi bawah** (hanya di /beranda, /peta, /rumusku, /profil): **Beranda · Peta · Rumusku · Profil**.
+- Ikon garis SVG satu warna (`Ikon.tsx`), bukan emoji, karena warna emoji bisa bentrok dengan warna makna (Aturan 7).
+- Menu aktif ditandai garis atas cokelat dan teks tebal.
+- Di dalam level, navigasi bawah disembunyikan agar siswa fokus. Tombol ✕ di level kembali ke halaman sebelumnya (Beranda atau Peta).
+
+### 2.1 Anatomi Beranda (360 px)
+
+```
+┌──────────────────────────────┐
+│ (Kak Nala) Selamat pagi, Kawan!  ★ 5 │  ← sapaan sesuai jam; bintang = warna accent
+├──────────────────────────────┤
+│ ▓ Lanjutkan belajar        ▓ │  ← kartu --primary, teks putih/krem
+│ ▓ 1B · Besar untung/rugi   ▓ │
+│ ▓ Soal 2 dari 4  [███░░░░] ▓ │  ← tanpa animasi
+│ ▓ [   Lanjut belajar   ]   ▓ │
+├──────────────────────────────┤
+│ [✓ 2 level] [◺ 0 rumus] [🏅 0 lencana] │
+├──────────────────────────────┤
+│ Jalur belajarmu   ● selesai ◯ terbuka 🔒 terkunci │
+│ ┌ Tingkat 1 ─────── 1/2 ┐    │
+│ │ (✓)━━━━━━━━━(1B)      │    │  ← lingkaran tersambung garis
+│ └───────────────────────┘    │
+├──────────────────────────────┤
+│ Beranda · Peta · Rumusku · Profil │
+└──────────────────────────────┘
+```
+
+| Bagian | Aturan |
+|---|---|
+| Sapaan | Pagi 04.00–10.59 · siang 11.00–14.59 · sore 15.00–17.59 · malam 18.00–03.59. Tanpa nama panggilan → "Selamat pagi!". Avatar Kak Nala: SVG orisinal sementara (cokelat/krem saja). |
+| Bintang | Jumlah bintang semua level (`progres.bintang`, mulai Fase 3). Bukan peringkat. |
+| Lanjutkan belajar | Urutan: (1) level dengan posisi soal, (2) level terakhir yang dibuka dan masih terbuka, (3) level berikutnya menurut peta. Belum mulai: jalur wajib → "Mulai dari Pemanasan"; jalur langsung → "Mulai dari 1A · …". Cek Prasyarat belum dikerjakan → "Mulai tes". Semua selesai → "Ke Tes Akhir". |
+| Progress bar | Posisi soal di dalam level (Fase 2). Sebelum soal ada: sublevel selesai di tingkat yang sama. |
+| Kartu ringkas | Level selesai · rumus dibuka (`progres.rumusDibuka`, Fase 2) · lencana (`progres.lencana`, Fase 3). |
+| Jalur belajarmu | Satu kartu per tingkat. Selesai = lingkaran `--primary` + centang. Terbuka = lingkaran krem + garis `--focus`. Terkunci = lingkaran `--muted` + gembok, tidak bisa diketuk. Status juga dibacakan sebagai teks ("1B …, terbuka."). |
+| Tidak ada | Leaderboard, timer, streak harian, animasi (DESAIN §9, Aturan 11). |
 
 ---
 
@@ -422,12 +462,26 @@ Nama panggilan disimpan terpisah (`displayName`) dan **tidak** ikut diekspor.
 
 | Kunci | Isi |
 |---|---|
-| `pasarnalar:v1:siswa:<KODE>` | Data siswa seperti di atas, ditambah `versi`, `dibuat`, `progres.selesai`. Setiap event di `log` memiliki `waktu` (ISO). |
+| `pasarnalar:v1:siswa:<KODE>` | Data siswa seperti di atas, ditambah `versi`, `dibuat`, dan `progres` (lihat di bawah). Setiap event di `log` memiliki `waktu` (ISO). Event `bukaLevel` juga mencatat `dari: "beranda" \| "peta"`. |
 | `pasarnalar:v1:nama:<KODE>` | Nama panggilan (hanya di perangkat, tidak diekspor) |
 | `pasarnalar:v1:aktif` | Kode siswa yang sedang masuk |
 | `pasarnalar:v1:rusak:<KODE>:<waktu>` | Cadangan data yang tidak bisa dibaca (tidak dihapus, untuk peneliti) |
 
 Data disimpan **per kode siswa** supaya satu HP bisa dipakai bergantian. "Keluar" hanya melepas siswa aktif; data tetap ada.
+
+**Isi `progres`:**
+
+```json
+"progres": {
+  "selesai": ["P", "1A"],
+  "posisi": { "level": "1B", "soalSelesai": 1, "jumlahSoal": 4 },
+  "rumusDibuka": [],
+  "lencana": [],
+  "bintang": { "P": 2, "1A": 3 }
+}
+```
+
+`posisi` dan `rumusDibuka` diisi mulai Fase 2; `lencana` dan `bintang` mulai Fase 3. Data lama yang belum punya kolom ini dilengkapi otomatis dengan nilai kosong saat dibaca (`lengkapiData`), jadi progres yang sudah ada tidak hilang.
 
 ---
 
@@ -456,19 +510,20 @@ game Aritmetika sosial/
 │   └── pedoman-wawancara-S01.docx   ← pedoman + hasil wawancara (tanpa nama siswa)
 ├── public/icons/
 ├── src/
-│   ├── pages/        Masuk, TesAwal, CekPrasyarat, Peta, Level, Rumusku, TesAkhir, Peneliti
+│   ├── pages/        Masuk, TesAwal, CekPrasyarat, Beranda, Peta, Level, Rumusku, Profil, TesAkhir, Peneliti
 │   ├── components/
 │   │   ├── alat/     ModelBatang, KartuRumus, KalkulatorLangkah, GarisPersenGanda
 │   │   ├── soal/     KalimatSoal, PilihJenisPertanyaan, Catatanku, TebakPeriksa,
 │   │   │             TahapPahami, TahapHitung, TahapPeriksa, JelaskanKeTeman
-│   │   └── ui/       Tombol, Kartu, BalonBantuan, SkalaUsaha
+│   │   ├── beranda/  Sapaan, KartuLanjut, KartuRingkas, JalurBelajar
+│   │   └── ui/       Tombol, Kartu, Ikon, AvatarNala, NavigasiBawah, BalonBantuan, SkalaUsaha
 │   ├── data/
 │   │   ├── peta.json
 │   │   └── soal/     prasyarat.json, pemanasan.json, 1A.json … 3C.json,
 │   │                 transfer-diskon.json, tes-awal.json, tes-akhir.json
 │   ├── konteks/      siswaKonteks.ts, PenyediaSiswa.tsx (data siswa aktif untuk semua halaman)
 │   ├── lib/          penilaian.ts, diagnosis.ts, storage.ts, format.ts, ekspor.ts,
-│   │                 kodeSiswa.ts, peta.ts, bankSoal.ts
+│   │                 kodeSiswa.ts, peta.ts, beranda.ts, bankSoal.ts
 │   └── types.ts
 └── tests/            lib/, data/ (cek ulang kunci jawaban), pages/ (alur siswa)
 ```
@@ -489,5 +544,11 @@ Jejak keputusan yang diambil saat pengembangan (ADDIE). Tambahkan baris baru set
 | 27-11-2026 | 1 | Lencana tingkat memakai angka netral, bukan 🟦🟨🟧 | Biru/oranye khusus HB/HJ (Aturan 7) |
 | 27-11-2026 | 1 | Font sementara memakai huruf bawaan HP; Nunito di-host sendiri di Fase 5 | Tanpa library tambahan; bersamaan dengan fitur offline |
 | 27-11-2026 | 1 | Token warna Tailwind memakai nama `--color-bg`, `--color-hb`, dst. (kelas `bg-bg`, `text-hb`) | Tailwind v4 mewajibkan awalan `--color-`; nama tetap sama dengan §8.1 |
+| 27-11-2026 | 1 | Halaman **Beranda** (`/beranda`) menjadi halaman utama setelah masuk; navigasi bawah 4 menu (Beranda · Peta · Rumusku · Profil); halaman **Profil** baru; tombol Keluar pindah dari Peta ke Profil | Permintaan pemilik proyek: bergaya aplikasi belajar |
+| 27-11-2026 | 1 | Siswa baru tetap Tes Awal → Cek Prasyarat **sebelum** Beranda | Validitas pre-test dan N-gain (PRD §4.2) |
+| 27-11-2026 | 1 | Kartu "Lanjutkan" mengikuti jalur: wajib → "Mulai dari Pemanasan", langsung → "Mulai dari 1A" | Pemanasan opsional bagi skor ≥ 3 (PRD F2) |
+| 27-11-2026 | 1 | Ikon navigasi dan Beranda berupa SVG garis satu warna; avatar Kak Nala SVG orisinal sementara | Warna emoji bisa bentrok dengan warna makna (Aturan 7); karakter harus orisinal |
+| 27-11-2026 | 1 | Kolom `progres.posisi`, `rumusDibuka`, `lencana`, `bintang` ditambahkan sekarang; Beranda menampilkan 0 sampai fase pengisinya selesai | Supaya Fase 2–3 tinggal mengisi data, tanpa mengubah Beranda |
+| 27-11-2026 | 1 | Lingkaran "terbuka" memakai `--focus` (#C08A52, 2,87:1). Status juga ditandai bentuk (✓/kode/🔒) dan teks, tidak hanya warna | Kontras garis di bawah 3:1; penanda lain menutupi kekurangan ini |
 | 27-11-2026 | 1 | Tema krem hangat: kartu `#FFFDF8`, garis `#E8D9C0`, fokus `#C08A52` dengan latar `#F5E9D6`, tombol utama `#7C5A3A`, teks `#3B2F25`. Warna makna tetap. | Permintaan pemilik proyek; tampilan lebih hangat dan lembut (EL03). Kontras teks dicek di §8.1. |
 | 27-11-2026 | 1 | Halaman Level sementara punya tombol "Tandai selesai (uji)" yang **hanya** muncul saat `npm run dev`; event dicatat dengan `uji: true` | Untuk mencoba buka-kunci sebelum isi level dibuat |

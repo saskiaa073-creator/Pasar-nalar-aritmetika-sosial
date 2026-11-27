@@ -100,6 +100,8 @@ export interface EventJalurPrasyarat extends DasarEvent {
 export interface EventBukaLevel extends DasarEvent {
   event: 'bukaLevel'
   level: string
+  /** Dari halaman mana level dibuka (jalur navigasi siswa). Kosong pada log sebelum Beranda ada. */
+  dari?: 'beranda' | 'peta'
 }
 
 export interface EventSelesaiLevel extends DasarEvent {
@@ -120,13 +122,34 @@ export type EventLog =
 type TanpaWaktu<T> = T extends unknown ? Omit<T, 'waktu'> : never
 export type EventBaru = TanpaWaktu<EventLog>
 
+/** Posisi siswa di dalam satu level (diisi mulai Fase 2, saat soal sudah ada). */
+export interface PosisiSoal {
+  level: string
+  /** Jumlah soal yang sudah diselesaikan di level ini. */
+  soalSelesai: number
+  jumlahSoal: number
+}
+
+export interface Progres {
+  /** Id level yang sudah selesai. */
+  selesai: string[]
+  /** Level dan soal yang sedang dikerjakan (Fase 2). */
+  posisi: PosisiSoal | null
+  /** Id kartu rumus yang sudah terbuka (Fase 2, F5). */
+  rumusDibuka: string[]
+  /** Id lencana yang sudah didapat (Fase 3, DESAIN §9). */
+  lencana: string[]
+  /** Bintang 1–3 per level, berdasarkan proses, bukan kecepatan (Fase 3, DESAIN §9). */
+  bintang: Record<string, number>
+}
+
 export interface DataSiswa {
   versi: 1
   kodeSiswa: string
   dibuat: string
   tes: { awal: HasilTes | null; akhir: HasilTes | null }
   prasyarat: HasilPrasyarat | null
-  progres: { selesai: string[] }
+  progres: Progres
   log: EventLog[]
   refleksi: Refleksi[]
   jelaskan: Penjelasan[]

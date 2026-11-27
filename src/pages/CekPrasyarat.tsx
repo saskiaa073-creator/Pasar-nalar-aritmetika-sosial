@@ -21,7 +21,7 @@ export function CekPrasyarat() {
   const [jawaban, setJawaban] = useState<number[]>([])
 
   // Cek Prasyarat hanya dikerjakan sekali.
-  if (data.prasyarat && fase !== 'hasil') return <Navigate to="/peta" replace />
+  if (data.prasyarat && fase !== 'hasil') return <Navigate to="/beranda" replace />
 
   if (fase === 'pengantar') {
     return (
@@ -56,8 +56,8 @@ export function CekPrasyarat() {
           </p>
         </Kartu>
         <div className="mt-auto">
-          <TautanTombol to="/peta" replace penuh>
-            Ke Peta Pasar
+          <TautanTombol to="/beranda" replace penuh>
+            Ke Beranda
           </TautanTombol>
         </div>
       </main>

@@ -1,11 +1,14 @@
 import { NavLink, Outlet } from 'react-router'
+import { Ikon, type NamaIkon } from './Ikon'
 
-const MENU = [
-  { ke: '/peta', ikon: '🏪', label: 'Pasar' },
-  { ke: '/rumusku', ikon: '📐', label: 'Rumusku' },
+const MENU: { ke: string; ikon: NamaIkon; label: string }[] = [
+  { ke: '/beranda', ikon: 'beranda', label: 'Beranda' },
+  { ke: '/peta', ikon: 'peta', label: 'Peta' },
+  { ke: '/rumusku', ikon: 'rumus', label: 'Rumusku' },
+  { ke: '/profil', ikon: 'profil', label: 'Profil' },
 ]
 
-/** Navigasi bawah, hanya di /peta dan /rumusku (DESAIN §2). */
+/** Navigasi bawah 4 menu, hanya di Beranda, Peta, Rumusku, Profil (DESAIN §2). */
 export function NavigasiBawah() {
   return (
     <nav
@@ -18,12 +21,12 @@ export function NavigasiBawah() {
             <NavLink
               to={m.ke}
               className={({ isActive }) =>
-                `flex min-h-14 flex-col items-center justify-center text-sm ${
-                  isActive ? 'font-bold text-ink' : 'text-ink-soft'
+                `flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-[3px] text-sm ${
+                  isActive ? 'border-primary font-bold text-ink' : 'border-transparent text-ink-soft'
                 }`
               }
             >
-              <span aria-hidden="true" className="text-xl leading-none">{m.ikon}</span>
+              <Ikon nama={m.ikon} className="size-6" />
               {m.label}
             </NavLink>
           </li>

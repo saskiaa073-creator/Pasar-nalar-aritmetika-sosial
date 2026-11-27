@@ -1,7 +1,7 @@
 // Halaman level SEMENTARA (Fase 1): menampilkan tujuan level (Aturan 12).
 // Isi level (Kenalan → Contoh → Soal 3 tahap → Refleksi) dibuat pada Fase 2.
 
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { Kartu } from '../components/ui/Kartu'
 import { TautanTombol, Tombol } from '../components/ui/Tombol'
 import { useDataSiswa } from '../konteks/siswaKonteks'
@@ -12,6 +12,7 @@ export function Level() {
   const { id = '' } = useParams()
   const { data, perbarui } = useDataSiswa()
   const navigate = useNavigate()
+  const location = useLocation()
   const ketemu = cariSublevel(PETA, id)
   const status = statusLevel(PETA, id, progresDari(data))
 
@@ -19,37 +20,44 @@ export function Level() {
     return (
       <main className="flex flex-1 flex-col gap-4 p-4">
         <h1 className="text-2xl font-bold">Level tidak ditemukan</h1>
-        <TautanTombol to="/peta" penuh>
-          Ke Peta Pasar
+        <TautanTombol to="/beranda" penuh>
+          Ke Beranda
         </TautanTombol>
       </main>
     )
   }
   // Level yang terkunci tidak bisa dibuka lewat alamat langsung (T8).
-  if (status === 'terkunci') return <Navigate to="/peta" replace />
+  if (status === 'terkunci') return <Navigate to="/beranda" replace />
 
   const { sublevel } = ketemu
+
+  /** Kembali ke halaman sebelumnya (Beranda atau Peta); jika dibuka langsung, ke Beranda. */
+  function kembali() {
+    if (location.key !== 'default') navigate(-1)
+    else navigate('/beranda', { replace: true })
+  }
 
   function tandaiSelesai() {
     perbarui((d) =>
       tambahLog(
-        { ...d, progres: { selesai: [...d.progres.selesai, sublevel.id] } },
+        { ...d, progres: { ...d.progres, selesai: [...d.progres.selesai, sublevel.id] } },
         { event: 'selesaiLevel', level: sublevel.id, uji: true },
       ),
     )
-    navigate('/peta')
+    kembali()
   }
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-4">
       <header className="flex items-center gap-3">
-        <Link
-          to="/peta"
-          aria-label="Kembali ke peta"
+        <button
+          type="button"
+          onClick={kembali}
+          aria-label="Tutup level"
           className="flex size-11 items-center justify-center rounded-lg text-xl"
         >
           ✕
-        </Link>
+        </button>
         <h1 className="text-lg font-bold">
           {sublevel.id} · {sublevel.judul}
         </h1>

@@ -1,8 +1,7 @@
 // F2 · Peta Pasar: Pemanasan → Tingkat 1 → 2 → 3 → Tantangan, terbuka berurutan (T8).
 // Status ditandai ikon + teks, bukan hanya warna. Warna HB/HJ/untung/rugi tidak dipakai di sini.
 
-import { Link, useNavigate } from 'react-router'
-import { Tombol } from '../components/ui/Tombol'
+import { Link } from 'react-router'
 import { useDataSiswa } from '../konteks/siswaKonteks'
 import { PETA, progresDari, statusLevel, syaratBuka, type ProgresPeta } from '../lib/peta'
 import type { StatusLevel, Sublevel, Tingkat } from '../types'
@@ -69,27 +68,15 @@ function KartuLevel({ s, progres, onBuka }: PropsKartuLevel) {
 }
 
 export function Peta() {
-  const { data, nama, catat, keluar } = useDataSiswa()
-  const navigate = useNavigate()
+  const { data, catat } = useDataSiswa()
   const progres = progresDari(data)
-  const buka = (id: string) => catat({ event: 'bukaLevel', level: id })
+  const buka = (id: string) => catat({ event: 'bukaLevel', level: id, dari: 'peta' })
 
   return (
     <main className="flex flex-col gap-6 p-4">
-      <header className="flex items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold">🏪 Peta Pasar</h1>
-          <p className="text-ink-soft">Halo, {nama ?? data.kodeSiswa}!</p>
-        </div>
-        <Tombol
-          varian="kedua"
-          onClick={() => {
-            keluar()
-            navigate('/', { replace: true })
-          }}
-        >
-          Keluar
-        </Tombol>
+      <header>
+        <h1 className="text-2xl font-bold">Peta Pasar</h1>
+        <p className="text-ink-soft">Semua level dan cara membukanya.</p>
       </header>
 
       {PETA.tingkat.map((t) => {

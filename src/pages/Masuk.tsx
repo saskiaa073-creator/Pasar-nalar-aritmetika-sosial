@@ -7,9 +7,13 @@ import { useSiswa } from '../konteks/siswaKonteks'
 import { NAMA_MAKS, PANJANG_MAKS, cekKode, rapikanNama } from '../lib/kodeSiswa'
 import type { DataSiswa } from '../types'
 
-/** Ke mana siswa diarahkan setelah masuk (alur PRD §10). */
+/**
+ * Ke mana siswa diarahkan setelah masuk (alur PRD §10).
+ * Siswa baru wajib Tes Awal + Cek Prasyarat dulu, supaya skor Tes Awal benar-benar
+ * mengukur kemampuan SEBELUM belajar. Siswa lama langsung ke Beranda.
+ */
 function tujuanSetelahMasuk(data: DataSiswa): string {
-  return data.prasyarat ? '/peta' : '/tes-awal'
+  return data.prasyarat ? '/beranda' : '/tes-awal'
 }
 
 export function Masuk() {

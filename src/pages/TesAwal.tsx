@@ -9,7 +9,7 @@ export function TesAwal() {
   return (
     <HalamanSegera judul="Tes Awal" fase="Fase 4">
       <div className="mt-auto">
-        <TautanTombol to={data.prasyarat ? '/peta' : '/cek-prasyarat'} replace penuh>
+        <TautanTombol to={data.prasyarat ? '/beranda' : '/cek-prasyarat'} replace penuh>
           Lanjut →
         </TautanTombol>
       </div>

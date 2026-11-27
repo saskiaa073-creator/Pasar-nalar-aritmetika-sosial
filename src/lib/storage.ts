@@ -5,7 +5,7 @@
 // - Jika data rusak, data lama dicadangkan dulu (tidak dihapus) lalu dibuat data baru.
 // - Jika localStorage tidak bisa dipakai, fungsi tidak membuat aplikasi macet.
 
-import type { DataSiswa, EventBaru, EventLog } from '../types'
+import type { DataSiswa, EventBaru, EventLog, Progres } from '../types'
 
 const AWALAN = 'pasarnalar:v1'
 export const KUNCI_AKTIF = `${AWALAN}:aktif`
@@ -43,6 +43,23 @@ function hapus(kunci: string): void {
 
 // ---------- Data siswa ----------
 
+function progresKosong(): Progres {
+  return { selesai: [], posisi: null, rumusDibuka: [], lencana: [], bintang: {} }
+}
+
+/** Data versi 1 yang tersimpan sebelum kolom progres baru ditambahkan (Beranda). */
+export type DataSiswaMentah = Omit<DataSiswa, 'progres'> & {
+  progres: Partial<Progres> & { selesai: string[] }
+}
+
+/**
+ * Melengkapi kolom progres yang belum ada pada data lama dengan nilai kosong.
+ * Data yang sudah ada tidak diubah, jadi tidak ada progres yang hilang.
+ */
+export function lengkapiData(d: DataSiswaMentah): DataSiswa {
+  return { ...d, progres: { ...progresKosong(), ...d.progres } }
+}
+
 export function buatDataBaru(kodeSiswa: string, waktu: Date = new Date()): DataSiswa {
   return {
     versi: 1,
@@ -50,7 +67,7 @@ export function buatDataBaru(kodeSiswa: string, waktu: Date = new Date()): DataS
     dibuat: waktu.toISOString(),
     tes: { awal: null, akhir: null },
     prasyarat: null,
-    progres: { selesai: [] },
+    progres: progresKosong(),
     log: [],
     refleksi: [],
     jelaskan: [],
@@ -59,7 +76,7 @@ export function buatDataBaru(kodeSiswa: string, waktu: Date = new Date()): DataS
 }
 
 /** Pemeriksaan sederhana: apakah isi yang dibaca benar-benar data siswa versi 1? */
-export function adalahDataSiswa(x: unknown, kode?: string): x is DataSiswa {
+export function adalahDataSiswa(x: unknown, kode?: string): x is DataSiswaMentah {
   if (typeof x !== 'object' || x === null) return false
   const d = x as Record<string, unknown>
   const progres = d.progres as Record<string, unknown> | null | undefined
@@ -89,7 +106,7 @@ export function muatSiswa(kode: string): HasilMuat {
   if (mentah === null) return { status: 'kosong' }
   try {
     const isi: unknown = JSON.parse(mentah)
-    if (adalahDataSiswa(isi, kode)) return { status: 'ok', data: isi }
+    if (adalahDataSiswa(isi, kode)) return { status: 'ok', data: lengkapiData(isi) }
   } catch {
     // JSON tidak bisa dibaca → dianggap rusak
   }
@@ -115,6 +132,10 @@ export function muatNama(kode: string): string | null {
 
 export function simpanNama(kode: string, nama: string): boolean {
   return tulis(kunciNama(kode), nama)
+}
+
+export function hapusNama(kode: string): void {
+  hapus(kunciNama(kode))
 }
 
 // ---------- Siswa yang sedang masuk ----------

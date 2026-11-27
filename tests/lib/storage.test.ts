@@ -3,6 +3,7 @@ import {
   KUNCI_AKTIF,
   adalahDataSiswa,
   buatDataBaru,
+  hapusNama,
   keluar,
   kodeAktif,
   kunciNama,
@@ -29,7 +30,7 @@ describe('buatDataBaru', () => {
       dibuat: '2026-11-27T08:00:00.000Z',
       tes: { awal: null, akhir: null },
       prasyarat: null,
-      progres: { selesai: [] },
+      progres: { selesai: [], posisi: null, rumusDibuka: [], lencana: [], bintang: {} },
       log: [],
       kuesionerBeban: null,
     })
@@ -49,7 +50,7 @@ describe('masuk', () => {
 
   it('melanjutkan progres lama untuk kode yang sudah ada', () => {
     const awal = masuk('S01', null, WAKTU).data
-    simpanSiswa({ ...awal, progres: { selesai: ['1A'] } })
+    simpanSiswa({ ...awal, progres: { ...awal.progres, selesai: ['1A'] } })
     keluar()
     const lagi = masuk('S01', null, WAKTU)
     expect(lagi.baru).toBe(false)
@@ -97,6 +98,20 @@ describe('masuk', () => {
 })
 
 describe('muatSiswa', () => {
+  it('data lama (sebelum Beranda) tetap terbaca dan kolom baru dilengkapi', () => {
+    const lama = { ...buatDataBaru('S01', WAKTU), progres: { selesai: ['P', '1A'] } }
+    window.localStorage.setItem(kunciSiswa('S01'), JSON.stringify(lama))
+    const hasil = muatSiswa('S01')
+    expect(hasil.status).toBe('ok')
+    expect(hasil.status === 'ok' && hasil.data.progres).toEqual({
+      selesai: ['P', '1A'],
+      posisi: null,
+      rumusDibuka: [],
+      lencana: [],
+      bintang: {},
+    })
+  })
+
   it('kosong jika belum pernah masuk', () => {
     expect(muatSiswa('S09')).toEqual({ status: 'kosong' })
   })
@@ -119,6 +134,15 @@ describe('keluar', () => {
     expect(window.localStorage.getItem(KUNCI_AKTIF)).toBeNull()
     expect(muatSiswa('S01').status).toBe('ok')
     expect(window.localStorage.getItem(kunciNama('S01'))).toBe('Kawan')
+  })
+})
+
+describe('hapusNama', () => {
+  it('menghapus nama panggilan, data siswa tetap', () => {
+    masuk('S01', 'Kawan', WAKTU)
+    hapusNama('S01')
+    expect(muatNama('S01')).toBeNull()
+    expect(muatSiswa('S01').status).toBe('ok')
   })
 })
 

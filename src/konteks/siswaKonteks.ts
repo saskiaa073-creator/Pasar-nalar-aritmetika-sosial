@@ -13,6 +13,8 @@ export interface NilaiSiswa {
   pesan: string | null
   masuk: (kode: string, nama: string | null) => DataSiswa
   keluar: () => void
+  /** Mengubah nama panggilan (hanya di perangkat). null = hapus. */
+  ubahNama: (nama: string | null) => void
   /** Mengubah data lalu langsung menyimpannya. */
   perbarui: (ubah: (data: DataSiswa) => DataSiswa) => void
   /** Mencatat satu event penelitian. */

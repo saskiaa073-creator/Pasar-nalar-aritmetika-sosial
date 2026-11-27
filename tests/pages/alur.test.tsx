@@ -59,14 +59,26 @@ describe('F1 · Masuk', () => {
     expect(screen.getByRole('button', { name: 'Masuk' })).toBeInTheDocument()
   })
 
-  it('siswa lama langsung ke Peta dan progresnya berlanjut', () => {
+  it('siswa lama langsung ke Beranda dan progresnya berlanjut', () => {
     const { data } = masuk('S01', 'Kawan')
-    simpanSiswa({ ...data, prasyarat: { skor: 4, maks: 5, jalur: 'langsung' }, progres: { selesai: ['1A'] } })
+    simpanSiswa({
+      ...data,
+      prasyarat: { skor: 4, maks: 5, jalur: 'langsung' },
+      progres: { ...data.progres, selesai: ['1A'] },
+    })
     buka('/')
-    expect(screen.getByRole('heading', { name: /Peta Pasar/ })).toBeInTheDocument()
-    expect(screen.getByText('Halo, Kawan!')).toBeInTheDocument()
-    expect(within(kartu('1A')).getByText(/Selesai/)).toBeInTheDocument()
-    expect(within(kartu('1B')).getByText(/Terbuka/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /^Selamat (pagi|siang|sore|malam), Kawan!$/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '1A Untung, rugi, atau impas?, selesai.' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '1B Besar untung/rugi (Rp), terbuka.' })).toBeInTheDocument()
+  })
+
+  it('siswa baru TIDAK langsung ke Beranda: Tes Awal dulu (validitas pre-test)', async () => {
+    const user = userEvent.setup()
+    buka()
+    await user.type(screen.getByLabelText('Kode siswa'), 'S09')
+    await user.click(screen.getByRole('button', { name: 'Masuk' }))
+    expect(screen.getByRole('heading', { name: 'Tes Awal' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Navigasi utama' })).not.toBeInTheDocument()
   })
 })
 
@@ -85,7 +97,9 @@ describe('F2 · Cek Prasyarat & Peta', () => {
     await kerjakanPrasyarat(user, 2)
 
     expect(screen.getByText(/menjawab/)).toHaveTextContent('Kamu menjawab 2 dari 5 soal dengan tepat.')
-    await user.click(screen.getByRole('link', { name: 'Ke Peta Pasar' }))
+    await user.click(screen.getByRole('link', { name: 'Ke Beranda' }))
+    expect(screen.getByRole('heading', { name: 'Mulai dari Pemanasan' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Peta' }))
 
     expect(screen.getByText('Wajib')).toBeInTheDocument()
     expect(within(kartu('P')).getByText(/Terbuka/)).toBeInTheDocument()
@@ -104,7 +118,9 @@ describe('F2 · Cek Prasyarat & Peta', () => {
   it('skor 3 → Pemanasan opsional, 1A terbuka', async () => {
     const user = await masukBaru()
     await kerjakanPrasyarat(user, 3)
-    await user.click(screen.getByRole('link', { name: 'Ke Peta Pasar' }))
+    await user.click(screen.getByRole('link', { name: 'Ke Beranda' }))
+    expect(screen.getByRole('heading', { name: 'Mulai dari 1A · Untung, rugi, atau impas?' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Peta' }))
     // Pemanasan dan Tantangan sama-sama "Opsional"; tidak ada label "Wajib".
     expect(screen.getAllByText('Opsional', { selector: 'h2 span' })).toHaveLength(2)
     expect(screen.queryByText('Wajib')).not.toBeInTheDocument()
@@ -121,7 +137,7 @@ describe('F2 · Cek Prasyarat & Peta', () => {
     const { data } = masuk('S03', null)
     simpanSiswa({ ...data, prasyarat: { skor: 5, maks: 5, jalur: 'langsung' } })
     buka('/level/TD')
-    expect(screen.getByRole('heading', { name: /Peta Pasar/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /^Selamat/ })).toBeInTheDocument()
   })
 
   it('membuka level menampilkan tujuan dan mencatat event bukaLevel', async () => {
@@ -132,7 +148,7 @@ describe('F2 · Cek Prasyarat & Peta', () => {
     await user.click(kartu('1A'))
     expect(screen.getByText('Kamu akan bisa menentukan pedagang untung, rugi, atau impas.')).toBeInTheDocument()
     const hasil = muatSiswa('S04')
-    expect(hasil.status === 'ok' && hasil.data.log.at(-1)).toMatchObject({ event: 'bukaLevel', level: '1A' })
+    expect(hasil.status === 'ok' && hasil.data.log.at(-1)).toMatchObject({ event: 'bukaLevel', level: '1A', dari: 'peta' })
   })
 
   it('navigasi bawah ada di Peta, tidak ada di Level', async () => {

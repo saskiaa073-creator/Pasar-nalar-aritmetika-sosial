@@ -66,11 +66,22 @@ export function PenyediaSiswa({ children }: { children: ReactNode }) {
     setPesan(null)
   }, [pasang])
 
+  const ubahNama = useCallback((namaBaru: string | null) => {
+    const kode = dataRef.current?.kodeSiswa
+    if (!kode) return
+    if (namaBaru) {
+      if (!storage.simpanNama(kode, namaBaru)) setPesan(PESAN_TIDAK_TERSIMPAN)
+    } else {
+      storage.hapusNama(kode)
+    }
+    setNama(namaBaru)
+  }, [])
+
   const tutupPesan = useCallback(() => setPesan(null), [])
 
   const nilai = useMemo<NilaiSiswa>(
-    () => ({ data, nama, pesan, masuk, keluar, perbarui, catat, tutupPesan }),
-    [data, nama, pesan, masuk, keluar, perbarui, catat, tutupPesan],
+    () => ({ data, nama, pesan, masuk, keluar, ubahNama, perbarui, catat, tutupPesan }),
+    [data, nama, pesan, masuk, keluar, ubahNama, perbarui, catat, tutupPesan],
   )
 
   return <SiswaKonteks.Provider value={nilai}>{children}</SiswaKonteks.Provider>

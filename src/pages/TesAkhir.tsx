@@ -7,8 +7,8 @@ export function TesAkhir() {
   return (
     <HalamanSegera judul="Tes Akhir" fase="Fase 4">
       <div className="mt-auto">
-        <TautanTombol to="/peta" penuh>
-          Ke Peta Pasar
+        <TautanTombol to="/beranda" penuh>
+          Ke Beranda
         </TautanTombol>
       </div>
     </HalamanSegera>

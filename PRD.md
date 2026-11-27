@@ -249,8 +249,9 @@ Halaman peneliti (PIN) untuk mengekspor CSV: kode siswa, skor, pilihan pembagi, 
 
 ```
 Buka web / ikon di layar HP → Masuk (kode siswa)
-  → Tes Awal → Cek Prasyarat ─(skor rendah)→ Pemanasan
-  → Peta: Tingkat 1 → Tingkat 2 → Tingkat 3 → Tantangan Transfer
+  → (siswa baru) Tes Awal → Cek Prasyarat ─(skor rendah)→ Pemanasan wajib
+  → Beranda (kartu "Lanjutkan belajar" + Jalur belajarmu)   ← siswa lama langsung ke sini
+  → Tingkat 1 → Tingkat 2 → Tingkat 3 → Tantangan Transfer
        Level: Tujuan → Kenalan → Contoh lengkap → Contoh sebagian
               → Soal 3 tahap (PAHAMI → HITUNG → PERIKSA)
                   ↺ Bantuan bertingkat · ↺ Umpan balik diagnostik
